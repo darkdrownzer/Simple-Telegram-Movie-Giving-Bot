@@ -1,69 +1,45 @@
 # Simple Telegram Movie Giving Bot
 
-A simple Telegram movie/series file index and search bot for TeleBotHost (TBL).
+Telegram document/video indexing and search for TeleBotHost (TBL). Use only files you are authorized to distribute.
 
-## Features
+## Current live features
 
-- Automatically indexes documents and videos posted to a Telegram channel.
-- Searches indexed files with the `*` command.
-- Relevance-based search.
-- Up to 30 results.
-- 10 results per page.
-- Individual movie buttons.
-- **Send All** for the current page.
-- Previous/Next pagination.
-- Search-result menus are automatically deleted after about 5 minutes.
-- Uses a TBL Global Webhook and cron job for cleanup.
-- Every uploaded file is indexed independently.
+- Relevance-ranked search, up to 30 results, 10 per page.
+- Searching feedback, individual file buttons, pagination and Send All.
+- Persistent search menus; no automatic expiration or cleanup cron required.
+- Compact search index with fallback retrieval for missing entries.
+- Original file records retained.
 
-## Commands / handlers
+## Repository synchronization
 
-- `/start` — welcome message
-- `*` — movie/series search
-- `/handle_channel_post` — indexes channel uploads
-- `/handle_callback_query` — movie buttons, pagination and Send All
-- `cleanup` — deletes expired search-result menus
-- `cleanupurl` — generates the signed cleanup Global Webhook URL
-- `checkmovies` — optional admin/debug command
+The search and channel-post collector are synchronized with the tested live logic. The compact migration command is included. The callback handler in this repository is an older template, not the currently installed live handler. Do not deploy it as a replacement for a working callback handler. This repository is not yet a complete fresh-install package.
 
-## Setup
+## Existing deployment migration
 
-1. Create a Telegram bot with BotFather.
-2. Create a private Telegram channel.
-3. Add the bot as an administrator with permission to manage messages.
-4. Add the channel-post handler to TBL.
-5. Add the search and callback handlers.
-6. Add the cleanup command.
-7. Run `cleanupurl` and copy the generated signed URL.
-8. Add that URL to a cron service such as cron-job.org and run it every minute.
-9. Post movie/series files to the channel.
-
-No channel ID is hard-coded into the collector, so the same code can be used with separate bot/channel clones.
+The V3 search expects an existing legacy chunk database (`movies_meta`, `movies_0` etc.) and individual new records (`movie_<message_id>`, `movies_new_index`). Back up existing data and pause uploads. Run `commands/buildindex.js` as the temporary `buildindex` command serially until complete. Verify compact IDs against the source index before switching commands. Install the V2 collector and V3 search, then test uploads, search, pagination and delivery. Disable the old cleanup cron. Keep the working live callback handler. The builder is for the existing nonempty migrated database, not an empty installation.
 
 ## Storage
 
-Movie metadata is stored in TBL's `db.bot` database. Telegram remains the actual file storage; the database stores the Telegram file ID and searchable metadata.
+- Legacy chunks: `movies_meta`, `movies_<n>`
+- Full new records: `movie_<message_id>`, `movies_new_index`
+- Migrated compact chunks: `compact_build_state_v1`, `compact_search_v1_<n>`
+- Live compact buckets: `compact_live_buckets_v1`, `compact_live_v1_<bucket>`
 
-## Security
+The collector preserves original records. Search deduplicates by message ID and falls back to full records when compact entries are missing. Concurrent writes and interrupted uploads can still require reconciliation.
 
-Never publish:
-- Telegram bot tokens
-- Signed cleanup webhook URLs
-- Other API keys or secrets
+## Performance
 
-The files in this repository are a code template; configure your own bot, channel and cleanup webhook.
+Sampled new-record retrieval averaged 23 ms versus 2,240 ms previously (approximately 97x faster). Healthy-index searches use two database method calls in the tested deployment. This is not an end-to-end speed guarantee; host timeouts remain possible.
 
-## Folder structure
+## Commands
 
-```
-commands/
-├── start.js
-├── search.js
-├── handle_channel_post.js
-├── handle_callback_query.js
-├── cleanup.js
-└── cleanupurl.js
+- `commands/search.js`: V3 search
+- `commands/handle_channel_post.js`: V2 collector
+- `commands/buildindex.js`: compact migration
+- `commands/handle_callback_query.js`: older callback template, pending synchronization
+- `commands/start.js`: existing welcome template
+- Cleanup scripts and cron documentation are historical only; do not enable for the current deployment.
 
-setup/
-└── cron-setup.md
-```
+Never publish bot tokens, signed webhook URLs, private channel credentials or database exports.
+
+See [CHANGELOG.md](CHANGELOG.md) for deployment history.
