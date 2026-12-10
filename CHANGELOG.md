@@ -13,6 +13,9 @@
 
 Compact index retrieval averaged approximately 23 ms versus 2,240 ms for the previous new-record retrieval method (approximately 97x faster in the sampled tests). This is not an end-to-end bot speed measurement. Hosting timeouts remain possible.
 
-### Repository synchronization status
+### Callback V2 verification
 
-This entry documents the verified live deployment. The repository's existing command templates and setup instructions are not yet synchronized with that deployment. In particular, the exact current live callback handler is needed before publishing a complete compatible source update.
+- Direct and batch file lookup with legacy fallback.
+- Compact index pagination and Send All.
+- All five live callback tests passed, as reported by the operator.
+- Search, collector, compact builder and callback source are synchronized. Fresh installation and legacy migration tooling remain incomplete.
