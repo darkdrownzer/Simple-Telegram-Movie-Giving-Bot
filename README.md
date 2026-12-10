@@ -12,11 +12,11 @@ Telegram document/video indexing and search for TeleBotHost (TBL). Use only file
 
 ## Repository synchronization
 
-The search and channel-post collector are synchronized with the tested live logic. The compact migration command is included. The callback handler in this repository is an older template, not the currently installed live handler. Do not deploy it as a replacement for a working callback handler. This repository is not yet a complete fresh-install package.
+The search and channel-post collector are synchronized with the tested live logic. The compact migration command is included. The V2 callback handler is synchronized with the live-tested functional logic. Individual legacy and new file delivery, pagination, Send All and old search buttons passed user testing. This repository is not yet a complete fresh-install package.
 
 ## Existing deployment migration
 
-The V3 search expects an existing legacy chunk database (`movies_meta`, `movies_0` etc.) and individual new records (`movie_<message_id>`, `movies_new_index`). Back up existing data and pause uploads. Run `commands/buildindex.js` as the temporary `buildindex` command serially until complete. Verify compact IDs against the source index before switching commands. Install the V2 collector and V3 search, then test uploads, search, pagination and delivery. Disable the old cleanup cron. Keep the working live callback handler. The builder is for the existing nonempty migrated database, not an empty installation.
+The V3 search expects an existing legacy chunk database (`movies_meta`, `movies_0` etc.) and individual new records (`movie_<message_id>`, `movies_new_index`). Back up existing data and pause uploads. Run `commands/buildindex.js` as the temporary `buildindex` command serially until complete. Verify compact IDs against the source index before switching commands. Install the V2 collector and V3 search, then test uploads, search, pagination and delivery. Disable the old cleanup cron. Install the V2 callback handler. The builder is for the existing nonempty migrated database, not an empty installation.
 
 ## Storage
 
@@ -36,7 +36,7 @@ Sampled new-record retrieval averaged 23 ms versus 2,240 ms previously (approxim
 - `commands/search.js`: V3 search
 - `commands/handle_channel_post.js`: V2 collector
 - `commands/buildindex.js`: compact migration
-- `commands/handle_callback_query.js`: older callback template, pending synchronization
+- `commands/handle_callback_query.js`: V2 optimized callback handler (live-tested)
 - `commands/start.js`: existing welcome template
 - Cleanup scripts and cron documentation are historical only; do not enable for the current deployment.
 
